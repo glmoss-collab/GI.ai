@@ -1,0 +1,17 @@
+{
+  "version": "example-1.0-SYNTHETIC",
+  "labor_rate": 50.0,
+  "ohp_rate": 0.15,
+  "rates": {
+    "duct_wrap": {
+      "fiberglass_1.5in": {"material": 1.00, "labor_hours_per_unit": 0.02},
+      "fiberglass_2.0in": {"material": 1.25, "labor_hours_per_unit": 0.025}
+    },
+    "pipe_insulation": {
+      "fiberglass_1.0in": {"material": 2.00, "labor_hours_per_unit": 0.05}
+    },
+    "equipment": {
+      "board_2.0in": {"material": 3.00, "labor_hours_per_unit": 0.10}
+    }
+  }
+}

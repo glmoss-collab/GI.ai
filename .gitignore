@@ -1,0 +1,28 @@
+# --- Dev bootstrapper --------------------------------------------------------
+# Generated this scaffold; embeds the leak-grep constant list, so it is kept
+# out of the product repo. Store it in your tooling, not here.
+setup_backend.py
+
+# --- Secrets & local config -------------------------------------------------
+.env
+.env.*
+!.env.example
+*.key
+service-account*.json
+
+# --- GI PROPRIETARY PRICING — must NEVER be committed -----------------------
+# Only the schema and the synthetic example pricebook are tracked.
+pricebooks/*.pricebook.json
+!pricebooks/example.pricebook.json
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+dist/
+build/
+*.egg-info/
