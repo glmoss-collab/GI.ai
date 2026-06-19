@@ -16,6 +16,9 @@ class Takeoff(BaseModel):
     project_id: str
     mode: Literal["QUICK", "DETAILED"]
     items: list[TakeoffItem]
+    # Outdoor condensing units (ACCU/RTU/condenser). The outdoor-unit adder is
+    # applied per unit even when the spec is silent (RULES.md §6).
+    outdoor_units: int = Field(default=0, ge=0)
 
 
 class EstimateLine(BaseModel):
@@ -23,18 +26,29 @@ class EstimateLine(BaseModel):
     spec_key: str
     quantity: float
     unit: str
-    material: float
-    labor_hours: float
-    labor_cost: float
-    line_total: float
+    unit_price: float      # all-in $/unit (labor embedded)
+    extension: float       # unit_price * quantity
+    labor_hours: float     # DERIVED, internal-only (crew scheduling); not in any total
+
+
+class ExcludedItem(BaseModel):
+    """An out-of-scope takeoff item, reported rather than priced (RULES.md §1)."""
+    category: str
+    spec_key: str
+    quantity: float
+    unit: str
+    reason: str
 
 
 class Estimate(BaseModel):
     mode: str
     pricebook_version: str
     lines: list[EstimateLine]
-    material_total: float
-    labor_total: float
-    subtotal: float
-    ohp: float
-    total: float
+    excluded: list[ExcludedItem]
+    material_subtotal: float       # Σ extensions
+    outdoor_unit_total: float      # outdoor_units * outdoor_unit_adder
+    subtotal: float                # material_subtotal + outdoor_unit_total
+    contingency: float             # subtotal * contingency_rate
+    ohp: float                     # subtotal * ohp_rate (QUICK markup)
+    total: float                   # subtotal + contingency + ohp
+    derived_labor_hours: float     # Σ derived line labor hours; internal only

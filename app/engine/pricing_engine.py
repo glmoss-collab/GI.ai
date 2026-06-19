@@ -2,10 +2,25 @@
 Deterministic pricing. Same takeoff + same pricebook -> byte-identical estimate,
 every time. The engine has no text input and no model call, which is exactly why
 adversarial instructions buried in a spec PDF cannot move a number here.
+
+Bid math (QUICK mode), per docs/RULES.md §7. All rates come from the pricebook;
+none are hardcoded:
+
+    1. scope filter        -> price in-scope items; report excluded items
+    2. material_subtotal   = Σ (unit_price × quantity)      # all-in, labor embedded
+    3. outdoor_unit_total  = outdoor_units × outdoor_unit_adder
+    4. subtotal            = material_subtotal + outdoor_unit_total
+    5. contingency         = subtotal × contingency_rate
+    6. ohp                 = subtotal × ohp_rate            # parallel adder, not compounded
+    7. total               = subtotal + contingency + ohp
+
+Labor hours are DERIVED for crew scheduling only and are never added to the bid
+(labor is already embedded in the all-in unit price — adding it double-counts).
 """
 
-from .models import Estimate, EstimateLine, Takeoff
+from .models import Estimate, EstimateLine, ExcludedItem, Takeoff
 from .pricebook import Pricebook
+from .rules import SCOPE_EXCLUSIONS, apply_scope_filter
 
 
 class PricingEngine:
@@ -13,33 +28,51 @@ class PricingEngine:
         self.pb = pricebook
 
     def price(self, takeoff: Takeoff) -> Estimate:
+        in_scope, out_of_scope = apply_scope_filter(takeoff.items)
+
+        excluded = [
+            ExcludedItem(
+                category=it.category, spec_key=it.spec_key,
+                quantity=it.quantity, unit=it.unit,
+                reason=f"out of scope ({it.category}) — external mechanical insulation only",
+            )
+            for it in out_of_scope
+        ]
+
         lines: list[EstimateLine] = []
-        material_total = 0.0
-        labor_total = 0.0
+        material_subtotal = 0.0
+        derived_labor_hours = 0.0
 
-        for item in takeoff.items:
+        for item in in_scope:
             rate = self.pb.unit_rate(item.category, item.spec_key)
-            material = round(rate.material * item.quantity, 2)
+            extension = round(rate.unit_price * item.quantity, 2)
             labor_hours = round(rate.labor_hours_per_unit * item.quantity, 2)
-            labor_cost = round(labor_hours * self.pb.labor_rate, 2)
-            line_total = round(material + labor_cost, 2)
 
-            material_total += material
-            labor_total += labor_cost
+            material_subtotal += extension
+            derived_labor_hours += labor_hours
             lines.append(EstimateLine(
                 category=item.category, spec_key=item.spec_key,
                 quantity=item.quantity, unit=item.unit,
-                material=material, labor_hours=labor_hours,
-                labor_cost=labor_cost, line_total=line_total,
+                unit_price=rate.unit_price, extension=extension,
+                labor_hours=labor_hours,
             ))
 
-        subtotal = round(material_total + labor_total, 2)
+        material_subtotal = round(material_subtotal, 2)
+        outdoor_unit_total = round(takeoff.outdoor_units * self.pb.outdoor_unit_adder, 2)
+        subtotal = round(material_subtotal + outdoor_unit_total, 2)
+
+        contingency = round(subtotal * self.pb.contingency_rate, 2)
         ohp = round(subtotal * self.pb.ohp_rate, 2)
-        total = round(subtotal + ohp, 2)
+        total = round(subtotal + contingency + ohp, 2)
 
         return Estimate(
-            mode=takeoff.mode, pricebook_version=self.pb.version, lines=lines,
-            material_total=round(material_total, 2),
-            labor_total=round(labor_total, 2),
-            subtotal=subtotal, ohp=ohp, total=total,
+            mode=takeoff.mode, pricebook_version=self.pb.version,
+            lines=lines, excluded=excluded,
+            material_subtotal=material_subtotal,
+            outdoor_unit_total=outdoor_unit_total,
+            subtotal=subtotal, contingency=contingency, ohp=ohp, total=total,
+            derived_labor_hours=round(derived_labor_hours, 2),
         )
+
+
+__all__ = ["PricingEngine", "SCOPE_EXCLUSIONS"]
