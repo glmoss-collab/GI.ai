@@ -1,0 +1,37 @@
+name: leak-check
+on: [push, pull_request]
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No real pricebook may be tracked
+        run: |
+          if git ls-files | grep -E 'pricebooks/.*\.pricebook\.json$' \
+               | grep -v 'pricebooks/example\.pricebook\.json$'; then
+            echo "::error::A non-example pricebook is tracked. Remove it."
+            exit 1
+          fi
+
+      - name: Example pricebook must be marked synthetic
+        run: |
+          if ! grep -q 'SYNTHETIC' pricebooks/example.pricebook.json; then
+            echo "::error::example.pricebook.json lost its SYNTHETIC marker."
+            exit 1
+          fi
+
+      - name: No GI pricing constants in tracked files
+        run: |
+          # The roll tiers and the 19.4% OH&P. Exclude this workflow (it names them).
+          if git grep -nE '(\b475\b|\b550\b|\b650\b|0\.194)' \
+               -- . ":(exclude).github/workflows/leak-check.yml"; then
+            echo "::error::A known GI pricing constant appears in a tracked file."
+            exit 1
+          fi
+
+      - name: Tests
+        run: |
+          python -m pip install -r requirements.txt
+          pytest -q

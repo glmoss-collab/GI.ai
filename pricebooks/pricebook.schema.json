@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pricebook",
+  "type": "object",
+  "required": ["version", "labor_rate", "ohp_rate", "rates"],
+  "properties": {
+    "version": {"type": "string"},
+    "labor_rate": {"type": "number", "minimum": 0},
+    "ohp_rate": {"type": "number", "minimum": 0},
+    "rates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "required": ["material", "labor_hours_per_unit"],
+          "properties": {
+            "material": {"type": "number", "minimum": 0},
+            "labor_hours_per_unit": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    }
+  }
+}
