@@ -40,10 +40,24 @@ class ExcludedItem(BaseModel):
     reason: str
 
 
+class MaterialLine(BaseModel):
+    """One material rolled up across the whole bid scope: every takeoff line for the
+    same spec collapsed into a single 'N units of X' row. This is the per-project
+    material & quantity view an estimator verifies against the actual scope."""
+    category: str
+    spec_key: str
+    unit: str
+    quantity: float        # summed across all in-scope lines for this spec
+    unit_price: float      # all-in $/unit (constant per spec)
+    extension: float       # summed extensions (Σ over the bid == material_subtotal)
+
+
 class Estimate(BaseModel):
+    project_id: str                # which bid scope this estimate belongs to
     mode: str
     pricebook_version: str
     lines: list[EstimateLine]
+    material_summary: list[MaterialLine]   # QTY/material rollup, one row per spec
     excluded: list[ExcludedItem]
     material_subtotal: float       # Σ extensions
     outdoor_unit_total: float      # outdoor_units * outdoor_unit_adder

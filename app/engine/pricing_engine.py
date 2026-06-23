@@ -18,7 +18,7 @@ Labor hours are DERIVED for crew scheduling only and are never added to the bid
 (labor is already embedded in the all-in unit price — adding it double-counts).
 """
 
-from .models import Estimate, EstimateLine, ExcludedItem, Takeoff
+from .models import Estimate, EstimateLine, ExcludedItem, MaterialLine, Takeoff
 from .pricebook import Pricebook
 from .rules import SCOPE_EXCLUSIONS, apply_scope_filter
 
@@ -73,13 +73,34 @@ class PricingEngine:
         total = round(subtotal + contingency + ohp, 2)
 
         return Estimate(
+            project_id=takeoff.project_id,
             mode=takeoff.mode, pricebook_version=self.pb.version,
-            lines=lines, excluded=excluded,
+            lines=lines, material_summary=self._rollup(lines), excluded=excluded,
             material_subtotal=material_subtotal,
             outdoor_unit_total=outdoor_unit_total,
             subtotal=subtotal, contingency=contingency, ohp=ohp, total=total,
             derived_labor_hours=round(derived_labor_hours, 2),
         )
+
+    @staticmethod
+    def _rollup(lines: list[EstimateLine]) -> list[MaterialLine]:
+        """Collapse priced lines into one row per (category, spec_key, unit), summing
+        quantity and extension. Deterministic order; Σ extension == material_subtotal."""
+        agg: dict[tuple[str, str, str], dict] = {}
+        for ln in lines:
+            key = (ln.category, ln.spec_key, ln.unit)
+            bucket = agg.setdefault(
+                key, {"unit_price": ln.unit_price, "quantity": 0.0, "extension": 0.0}
+            )
+            bucket["quantity"] = round(bucket["quantity"] + ln.quantity, 2)
+            bucket["extension"] = round(bucket["extension"] + ln.extension, 2)
+        return [
+            MaterialLine(category=c, spec_key=s, unit=u,
+                         quantity=agg[(c, s, u)]["quantity"],
+                         unit_price=agg[(c, s, u)]["unit_price"],
+                         extension=agg[(c, s, u)]["extension"])
+            for (c, s, u) in sorted(agg)
+        ]
 
 
 __all__ = ["PricingEngine", "SCOPE_EXCLUSIONS"]

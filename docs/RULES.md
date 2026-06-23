@@ -131,6 +131,14 @@ mech-room board spec; cellular glass vs phenolic preferences.
   proportionally. *(Generation not yet implemented — see Open Items.)*
 - **Waste is in the unit price, not the quantity.** Unit prices already include
   GI's standard waste allowance. Do not inflate raw LF/SF by a waste factor.
+- **Project/building size is NOT a pricing input.** GI bids in phases, so a major
+  commercial warehouse PH1 can land at the same number as a full dentist-office
+  reno. Size only ever influences *mode selection* (§2.1), never a price factor.
+  What must stay unambiguous is **material & quantity per bid scope** — see the
+  `material_summary` rollup in §7. *(Decided with Garrett, June 2026.)*
+- **Unit consistency is enforced.** Every takeoff line's unit must match the unit
+  its pricebook entry prices in; a mismatch (e.g. `lf` priced as `sqft`) fails
+  loud rather than silently underbidding.
 
 > **Validation anchor (UGA Rhodes Bldg 1503 / J424):** the skill produced
 > **$163,741** vs Jim's hand estimate **$163,760** — 0.01% match. Use this project
@@ -153,6 +161,11 @@ pricebook; none are hardcoded.
 7. total               = subtotal + contingency + ohp
    derived_labor_hours = Σ (labor_hours_per_unit × quantity)   # internal only
 ```
+
+The engine also emits a **`material_summary`**: every priced line collapsed into one
+row per `(category, spec_key, unit)`, with quantity and extension summed. This is
+the per-project material & quantity view an estimator verifies against the actual
+bid scope; `Σ material_summary.extension == material_subtotal` by construction.
 
 **Documented modeling choice:** contingency and OH&P are applied as **parallel
 adders on the subtotal** (neither compounds on the other). The source plan lists

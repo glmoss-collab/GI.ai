@@ -70,6 +70,25 @@ def test_missing_spec_fails_loud():
         PricingEngine(PB).price(bad)
 
 
+def test_material_summary_rolls_up_duplicate_specs():
+    # Two duct runs of the same spec must read as ONE clear material line, so the
+    # estimator sees "300 sqft of fiberglass_1.5in", not two scattered rows.
+    t = Takeoff(project_id="PH1", mode="QUICK", items=[
+        {"category": "duct_wrap", "spec_key": "fiberglass_1.5in", "quantity": 100, "unit": "sqft"},
+        {"category": "duct_wrap", "spec_key": "fiberglass_1.5in", "quantity": 200, "unit": "sqft"},
+        {"category": "pipe_insulation", "spec_key": "fiberglass_1.0in", "quantity": 40, "unit": "lf"},
+    ])
+    est = PricingEngine(PB).price(t)
+
+    assert est.project_id == "PH1"
+    assert len(est.lines) == 3                       # raw lines preserved
+    summary = {(m.category, m.spec_key): m for m in est.material_summary}
+    assert summary[("duct_wrap", "fiberglass_1.5in")].quantity == 300.0
+    assert summary[("pipe_insulation", "fiberglass_1.0in")].quantity == 40.0
+    # The rollup reconciles exactly with the priced subtotal.
+    assert round(sum(m.extension for m in est.material_summary), 2) == est.material_subtotal
+
+
 def test_unit_mismatch_fails_loud():
     # pipe_insulation/fiberglass_1.0in prices in lf; a takeoff calling it sqft is a
     # silent underbid unless the engine rejects it.
