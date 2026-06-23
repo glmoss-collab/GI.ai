@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from ..config import settings
 from ..deps import current_user
-from ..engine.models import Takeoff
+from ..engine.models import Adjustments, Takeoff
 from ..engine.pricebook import load_pricebook
 from ..engine.pricing_engine import PricingEngine
 from ..quote.assemble import assemble_quote
@@ -35,6 +35,7 @@ _RENDERERS = {"xlsx": to_xlsx}
 class QuoteRequest(BaseModel):
     project: ProjectInfo
     takeoff: Takeoff
+    adjustments: Adjustments | None = None   # estimator's per-quote price tuning
     formats: list[Literal["xlsx", "pdf"]] = ["xlsx"]
 
 
@@ -53,7 +54,7 @@ async def create_quote(req: QuoteRequest, user: dict = Depends(current_user)) ->
     if unsupported:
         raise HTTPException(status_code=400, detail=f"unsupported format(s): {unsupported}")
 
-    estimate = PricingEngine(load_pricebook(user["tenant"])).price(req.takeoff)
+    estimate = PricingEngine(load_pricebook(user["tenant"])).price(req.takeoff, req.adjustments)
     quote = assemble_quote(req.project, estimate)
 
     downloads: dict[str, str] = {}

@@ -49,6 +49,8 @@ def to_xlsx(quote: QuoteDocument) -> bytes:
     _row(ws, "Material subtotal", "", "", "", "", est.material_subtotal, bold=True)
     if est.outdoor_unit_total:
         _row(ws, "Outdoor units", "", "", "", "", est.outdoor_unit_total)
+    if est.travel_cost:
+        _row(ws, "Travel / mobilization", "", "", "", "", est.travel_cost)
     _row(ws, "Subtotal", "", "", "", "", est.subtotal)
     _row(ws, "Contingency", "", "", "", "", est.contingency)
     _row(ws, "OH&P", "", "", "", "", est.ohp)
