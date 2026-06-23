@@ -24,3 +24,9 @@ def signed_upload_url(object_path: str, content_type: str) -> str:
         method="PUT",
         content_type=content_type,
     )
+
+
+def download_bytes(object_path: str) -> bytes:
+    """Fetch an uploaded object from the private uploads bucket."""
+    blob = _c().bucket(settings.uploads_bucket).blob(object_path)
+    return blob.download_as_bytes()

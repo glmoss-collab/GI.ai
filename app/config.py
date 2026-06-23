@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     pricebook_secret: str = ""
 
     anthropic_api_key: str = ""
+    extract_model: str = "claude-sonnet-4-6"
+    extract_timeout_s: int = 60
 
 
 settings = Settings()
