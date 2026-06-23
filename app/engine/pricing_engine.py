@@ -45,6 +45,13 @@ class PricingEngine:
 
         for item in in_scope:
             rate = self.pb.unit_rate(item.category, item.spec_key)
+            if item.unit != rate.unit:
+                # A unit mismatch (e.g. lf priced as sqft) is a silent underbid waiting
+                # to happen — fail loud, exactly like a missing spec.
+                raise ValueError(
+                    f"unit mismatch for {item.category}/{item.spec_key}: takeoff has "
+                    f"{item.unit!r} but pricebook prices in {rate.unit!r}"
+                )
             extension = round(rate.unit_price * item.quantity, 2)
             labor_hours = round(rate.labor_hours_per_unit * item.quantity, 2)
 

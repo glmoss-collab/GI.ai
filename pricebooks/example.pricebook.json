@@ -6,14 +6,14 @@
   "outdoor_unit_adder": 400.0,
   "rates": {
     "duct_wrap": {
-      "fiberglass_1.5in": {"unit_price": 1.00, "labor_hours_per_unit": 0.02},
-      "fiberglass_2.0in": {"unit_price": 1.25, "labor_hours_per_unit": 0.025}
+      "fiberglass_1.5in": {"unit_price": 1.00, "labor_hours_per_unit": 0.02, "unit": "sqft"},
+      "fiberglass_2.0in": {"unit_price": 1.25, "labor_hours_per_unit": 0.025, "unit": "sqft"}
     },
     "pipe_insulation": {
-      "fiberglass_1.0in": {"unit_price": 2.00, "labor_hours_per_unit": 0.05}
+      "fiberglass_1.0in": {"unit_price": 2.00, "labor_hours_per_unit": 0.05, "unit": "lf"}
     },
     "equipment": {
-      "board_2.0in": {"unit_price": 3.00, "labor_hours_per_unit": 0.10}
+      "board_2.0in": {"unit_price": 3.00, "labor_hours_per_unit": 0.10, "unit": "ea"}
     }
   }
 }

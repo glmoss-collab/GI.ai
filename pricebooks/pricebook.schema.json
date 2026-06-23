@@ -15,10 +15,11 @@
         "type": "object",
         "additionalProperties": {
           "type": "object",
-          "required": ["unit_price", "labor_hours_per_unit"],
+          "required": ["unit_price", "labor_hours_per_unit", "unit"],
           "properties": {
             "unit_price": {"type": "number", "minimum": 0},
-            "labor_hours_per_unit": {"type": "number", "minimum": 0}
+            "labor_hours_per_unit": {"type": "number", "minimum": 0},
+            "unit": {"type": "string", "minLength": 1}
           }
         }
       }

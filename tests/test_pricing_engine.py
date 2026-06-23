@@ -68,3 +68,13 @@ def test_missing_spec_fails_loud():
     ])
     with pytest.raises(KeyError):
         PricingEngine(PB).price(bad)
+
+
+def test_unit_mismatch_fails_loud():
+    # pipe_insulation/fiberglass_1.0in prices in lf; a takeoff calling it sqft is a
+    # silent underbid unless the engine rejects it.
+    bad = Takeoff(project_id="P1", mode="QUICK", items=[
+        {"category": "pipe_insulation", "spec_key": "fiberglass_1.0in", "quantity": 10, "unit": "sqft"},
+    ])
+    with pytest.raises(ValueError, match="unit mismatch"):
+        PricingEngine(PB).price(bad)
