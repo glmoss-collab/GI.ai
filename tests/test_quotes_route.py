@@ -52,6 +52,24 @@ def test_quote_xlsx_priced_stored_and_linked(client):
     assert "spreadsheetml" in captured["content_type"]
 
 
+def test_quote_pdf_is_rendered_and_stored(client):
+    cl, captured = client
+    resp = cl.post("/quotes", json=_payload(formats=["pdf"]))
+    assert resp.status_code == 200
+    assert resp.json()["downloads"]["pdf"] == "https://signed/gi/PH1/quote.pdf"
+    assert captured["data"][:4] == b"%PDF"               # a real PDF was stored
+    assert captured["content_type"] == "application/pdf"
+
+
+def test_adjustments_change_quoted_total(client):
+    cl, _ = client
+    body = _payload()
+    body["adjustments"] = {"travel_cost": 50.0}          # 100 material + 50 travel
+    resp = cl.post("/quotes", json=body)
+    # subtotal 150 -> contingency 15 + ohp 22.5 -> total 187.5
+    assert resp.json()["total"] == 187.5
+
+
 def test_project_takeoff_mismatch_rejected(client):
     cl, _ = client
     bad = _payload()
@@ -59,7 +77,7 @@ def test_project_takeoff_mismatch_rejected(client):
     assert cl.post("/quotes", json=bad).status_code == 400
 
 
-def test_unsupported_format_rejected(client):
+def test_invalid_format_rejected(client):
     cl, _ = client
-    # pdf not wired yet — must 400, not silently skip.
-    assert cl.post("/quotes", json=_payload(formats=["pdf"])).status_code == 400
+    # An unknown format is rejected by request validation (only xlsx/pdf allowed).
+    assert cl.post("/quotes", json=_payload(formats=["csv"])).status_code == 422

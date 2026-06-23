@@ -18,6 +18,7 @@ from ..engine.pricebook import load_pricebook
 from ..engine.pricing_engine import PricingEngine
 from ..quote.assemble import assemble_quote
 from ..quote.models import ProjectInfo
+from ..quote.render_pdf import to_pdf
 from ..quote.render_xlsx import to_xlsx
 from ..services import gcs
 
@@ -27,9 +28,8 @@ _CONTENT_TYPE = {
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "pdf": "application/pdf",
 }
-# Renderers wired in as they land. xlsx (internal takeoff) is live; pdf (customer
-# proposal) is added next.
-_RENDERERS = {"xlsx": to_xlsx}
+# xlsx = internal takeoff (full breakdown); pdf = customer proposal (lump-sum).
+_RENDERERS = {"xlsx": to_xlsx, "pdf": to_pdf}
 
 
 class QuoteRequest(BaseModel):
