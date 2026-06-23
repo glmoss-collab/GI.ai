@@ -98,8 +98,18 @@ class Pricebook:
                         labor_hours_per_unit=float(r["labor_hours_per_unit"]),
                         unit=str(r["unit"]))
 
+    def spec_counts(self) -> tuple[int, int]:
+        """(category_count, spec_count) — for summaries that must not leak prices."""
+        return len(self._rates), sum(len(specs) for specs in self._rates.values())
+
 
 def load_pricebook(tenant: str = "gi") -> Pricebook:
+    # A tenant's own uploaded pricebook wins over GI's default, when present.
+    from ..services import pricebook_store
+    uploaded = pricebook_store.get(tenant)
+    if uploaded is not None:
+        return Pricebook(uploaded)
+
     if settings.pricebook_source == "secret":
         from ..services import secrets
         raw = secrets.access(settings.pricebook_secret)

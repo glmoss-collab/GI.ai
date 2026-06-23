@@ -16,6 +16,12 @@ publishable. GI's real numbers live only in a gitignored `*.pricebook.json`
 example. CI (`.github/workflows/leak-check.yml`) fails the build if a real
 pricebook or any known GI pricing constant is ever committed.
 
+**Bring-your-own pricebook:** a tenant can `PUT /pricebook` their own book
+(validated against `pricebook.schema.json` before storage); it then drives their
+estimates, overriding GI's default. Uploaded books are stored privately
+(gitignored dev dir / private GCS in prod) and never committed. `GET /pricebook`
+returns a summary (version + counts), never the rates.
+
 ### Quickstart
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
