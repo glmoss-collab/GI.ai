@@ -16,10 +16,15 @@ class Settings(BaseSettings):
     # dev | cloudflare | firebase
     auth_mode: str = "dev"
 
-    # file | secret
+    # file | secret  — source of GI's DEFAULT pricebook (fallback when a tenant
+    # has not uploaded their own)
     pricebook_source: str = "file"
     pricebook_path: str = "pricebooks/example.pricebook.json"
     pricebook_secret: str = ""
+
+    # Where per-tenant uploaded pricebooks live (dev backend). Gitignored — a real
+    # uploaded book must never be committed. Prod swaps this for a private GCS bucket.
+    tenant_pricebook_dir: str = "pricebooks/tenants"
 
     anthropic_api_key: str = ""
 

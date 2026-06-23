@@ -14,6 +14,8 @@ service-account*.json
 # Only the schema and the synthetic example pricebook are tracked.
 pricebooks/*.pricebook.json
 !pricebooks/example.pricebook.json
+# Per-tenant uploaded pricebooks (customers' real numbers) — never tracked.
+pricebooks/tenants/
 
 # --- Python -----------------------------------------------------------------
 __pycache__/
