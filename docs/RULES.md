@@ -139,6 +139,12 @@ mech-room board spec; cellular glass vs phenolic preferences.
 - **Unit consistency is enforced.** Every takeoff line's unit must match the unit
   its pricebook entry prices in; a mismatch (e.g. `lf` priced as `sqft`) fails
   loud rather than silently underbidding.
+- **Per-quote adjustments (the estimator's "sliders").** An optional `Adjustments`
+  may override, for one quote only: per-spec all-in unit prices, the OH&P+profit
+  rate, the contingency rate, and a flat travel/mobilization cost. Absent fields
+  fall back to the pricebook. Because labor is embedded in the all-in unit price,
+  the *labor lever is the unit-price override* — there is no separate labor line to
+  scale. Adjustments never touch the stored pricebook; they apply at price time.
 
 > **Validation anchor (UGA Rhodes Bldg 1503 / J424):** the skill produced
 > **$163,741** vs Jim's hand estimate **$163,760** — 0.01% match. Use this project
@@ -153,11 +159,11 @@ pricebook; none are hardcoded.
 
 ```
 1. scope filter        → keep in-scope items; report excluded items
-2. material_subtotal   = Σ (unit_price × quantity)        # all-in, labor embedded
+2. material_subtotal   = Σ (unit_price × quantity)        # unit_price may be Adjustments-overridden
 3. outdoor_unit_total  = outdoor_units × outdoor_unit_adder
-4. subtotal            = material_subtotal + outdoor_unit_total
-5. contingency         = subtotal × contingency_rate
-6. ohp                 = subtotal × ohp_rate              # QUICK markup
+4. subtotal            = material_subtotal + outdoor_unit_total + travel_cost   # travel from Adjustments
+5. contingency         = subtotal × contingency_rate     # rate may be Adjustments-overridden
+6. ohp                 = subtotal × ohp_rate              # QUICK markup; rate may be overridden
 7. total               = subtotal + contingency + ohp
    derived_labor_hours = Σ (labor_hours_per_unit × quantity)   # internal only
 ```

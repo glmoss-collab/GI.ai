@@ -21,6 +21,22 @@ class Takeoff(BaseModel):
     outdoor_units: int = Field(default=0, ge=0)
 
 
+class Adjustments(BaseModel):
+    """Per-quote overrides an estimator dials in to finalize a bid (the 'sliders').
+    Absent fields fall back to the pricebook, so an empty Adjustments() is a no-op.
+
+    Labor is embedded in the all-in unit_price (RULES.md §6) — there is no separate
+    labor line to scale, so the labor lever IS a unit-price override."""
+    # category -> spec_key -> overriding all-in unit price for THIS quote only.
+    unit_price_overrides: dict[str, dict[str, float]] = Field(default_factory=dict)
+    travel_cost: float = Field(default=0.0, ge=0)        # flat mobilization/travel add
+    ohp_rate: float | None = Field(default=None, ge=0)   # override OH&P+profit rate
+    contingency_rate: float | None = Field(default=None, ge=0)
+
+    def unit_price_for(self, category: str, spec_key: str, default: float) -> float:
+        return self.unit_price_overrides.get(category, {}).get(spec_key, default)
+
+
 class EstimateLine(BaseModel):
     category: str
     spec_key: str
@@ -61,7 +77,8 @@ class Estimate(BaseModel):
     excluded: list[ExcludedItem]
     material_subtotal: float       # Σ extensions
     outdoor_unit_total: float      # outdoor_units * outdoor_unit_adder
-    subtotal: float                # material_subtotal + outdoor_unit_total
+    travel_cost: float = 0.0       # estimator-entered travel/mobilization (Adjustments)
+    subtotal: float                # material_subtotal + outdoor_unit_total + travel_cost
     contingency: float             # subtotal * contingency_rate
     ohp: float                     # subtotal * ohp_rate (QUICK markup)
     total: float                   # subtotal + contingency + ohp

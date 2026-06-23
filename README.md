@@ -22,6 +22,12 @@ estimates, overriding GI's default. Uploaded books are stored privately
 (gitignored dev dir / private GCS in prod) and never committed. `GET /pricebook`
 returns a summary (version + counts), never the rates.
 
+**Quotes:** `POST /quotes` prices a takeoff (with optional per-quote
+`adjustments` — unit-price overrides, travel cost, OH&P/contingency rates) and
+renders two artifacts to the private quotes bucket, returning signed links: a
+**customer PDF proposal** (lump-sum: scope + total + exclusions, no breakdown)
+and an **internal XLSX takeoff** (full breakdown for the estimator).
+
 ### Quickstart
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
