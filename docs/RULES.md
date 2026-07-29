@@ -164,8 +164,9 @@ production** — if those fixtures only reconcile with a compounding order
 update the rule here.
 
 DETAILED mode (perimeter-indexed duct, size-nested piping, engineer profiles) is
-**not yet implemented** — it routes through the same QUICK math today and is
-flagged. It needs the real pricebook and the Rhodes fixture to build correctly.
+**not yet implemented**. `POST /extract` rejects `mode=DETAILED` with HTTP 501
+rather than silently mislabeling QUICK math. It needs the real pricebook and the
+Rhodes fixture to build correctly.
 
 ---
 
