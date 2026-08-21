@@ -1,46 +1,60 @@
 # GI.ai
-Full HVAC Insulation Estimation System producing Formal Quote proposals from Mechanical Drawing/Spec PDFs. 
 
----
+Single-tenant, local-first mechanical insulation estimating for Guaranteed Insulation.
 
-## Backend — `estimate-api`
+**Status:** M0–M3 in tree — geometry + pricing core, takeoff aggregation, native PDF canvas, local SQLite API.
+**Next:** M4 (quote generation + Rhodes/KSU fixtures), M5 (bid dashboard).
 
-FastAPI service deployed to Cloud Run, fronted by Cloudflare, per the
-Deployment & Productization Addendum (June 17, 2026). The LLM reads specs and
-emits a structured takeoff; a deterministic `PricingEngine` prices it in pure
-Python against a per-tenant pricebook the model never sees.
+See `docs/GI-AI_BUILD_PLAN_2026-08-21.md`.
 
-### Pipeline
-```
-POST /projects   -> signed GCS upload URL (client PUTs the PDF straight to GCS)
-POST /extract    -> pdftotext -> Claude (tool-use, pricebook vocabulary only,
-                    never prices) -> validated Takeoff
-POST /estimates  -> PricingEngine prices the Takeoff -> Estimate
-```
-`/extract` constrains the model to the tenant pricebook's *keys* (never its
-numbers) and rejects any takeoff it can't price, naming the exact offending
-`category/spec_key` — so a scope/vocabulary drift fails here, loudly, instead of
-silently underbidding downstream.
+## Native takeoff (kills the CALC1 copy/paste loop)
 
-**The one rule:** engine ≠ pricebook. Everything in `app/engine/` is
-publishable. GI's real numbers live only in a gitignored `*.pricebook.json`
-(dev) or Secret Manager (prod). The repo ships only the schema and a synthetic
-example. CI (`.github/workflows/leak-check.yml`) fails the build if a real
-pricebook or any known GI pricing constant is ever committed.
+Trace duct on the drawing. Every run carries size + LF. SQFT is derived from the same wrap-allowance formula the XL Duct Calc already stated (`(2*(W+H)+11)/12` rect, `(πD+11)/12` round). Export writes `Job_Config` / `CALC1` / `calc2`.
 
-### Quickstart
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+python -m pytest tests/ -q
+
+# API on 127.0.0.1:8787 (SQLite under data/)
+PYTHONPATH=packages/core:. uvicorn apps.api.main:app --host 127.0.0.1 --port 8787
+
+# Canvas (Vite proxies /api)
+cd apps/web && npm install && npm run dev
+```
+
+Open http://localhost:5173 — demo grid is pre-calibrated at 1 ft/square. Upload a PDF, click **Calibrate** on the graphic scale bar, then **Trace**. Keys `1`–`9` swap size. `⌘Z` undo. **Export Excel**.
+
+```python
+from giai_core.geometry import sqft
+from giai_core.config import load_rates
+from giai_core.pricing import price_blanket, Adhesive
+
+sqft("10x10", 100)  # 425.0  — (2*(10+10)+11)/12 * 100
+
+rates = load_rates()  # SYNTHETIC example; point GIAI_RATES_PATH at your book
+price_blanket(9810, Adhesive.FSK_TAPE, travel_hours_from_athens=1, rates=rates)
+```
+
+Rates are arguments, never literals. CI (`.github/workflows/leak-check.yml`) fails the build if a known GI pricing constant is committed. Fill Job Config in the UI from your sheet.
+
+## What M0 replaces
+
+`_EST(8-20-26).xlsx` — 61 hand-typed SQFT/LF cells across CALC1 and calc2, plus the Job_Config roll pricing block. Geometry is `giai_core.geometry`. Money is `giai_core.pricing` plus a rates file.
+
+Two material paths share SQFT and diverge on money:
+
+| | Blanket (CALC1) | Board (calc2) |
+|---|---|---|
+| Scope | Concealed wrap | Exposed / exterior |
+| Unit | Rolls (config `roll_sqft`) | Square feet |
+| Price | Adhesive-tier roll + travel $/roll/hr | Flat $/SQFT |
+
+## Estimate API (Cloud Run pipeline)
+
+The original FastAPI service in `app/` still extracts specs via Claude and prices a structured takeoff against a per-tenant pricebook. It is **not** on the daily takeoff path. See the Deployment addendum for Cloud Run; local estimating uses the takeoff canvas above.
+
+```bash
 cp .env.example .env
-pytest -q
 uvicorn app.main:app --reload
 ```
-
-### Auth gate (config switch, not a rewrite)
-`AUTH_MODE` in `.env`: `cloudflare` for the gated launch (Access allow-list),
-`firebase` for multi-tenant custom claims later, `dev` for local only.
-
-### Cloud resources
-Review `scripts/provision_gcp.sh`, then run it yourself — it creates billable
-resources and expects GI's real pricebook in Secret Manager, never in git.
