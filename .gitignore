@@ -14,6 +14,16 @@ service-account*.json
 # Only the schema and the synthetic example pricebook are tracked.
 pricebooks/*.pricebook.json
 !pricebooks/example.pricebook.json
+packages/core/giai_core/config/rates.local.json
+
+# --- Local takeoff data -----------------------------------------------------
+data/
+*.sqlite
+
+# --- Node / Vite ------------------------------------------------------------
+apps/web/node_modules/
+apps/web/dist/
+*.tsbuildinfo
 
 # --- Python -----------------------------------------------------------------
 __pycache__/

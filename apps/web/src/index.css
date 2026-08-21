@@ -1,0 +1,95 @@
+:root {
+  color-scheme: dark;
+  --bg: #14171c;
+  --bg-2: #1c2027;
+  --bg-3: #262b34;
+  --line: #343b46;
+  --text: #e8eaed;
+  --muted: #9aa3b0;
+  --accent: #e8a317;
+  --accent-2: #38bdf8;
+  --danger: #f87171;
+  --ok: #4ade80;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; background: var(--bg); color: var(--text); }
+button, input, select { font: inherit; color: inherit; }
+button { background: var(--bg-3); border: 1px solid var(--line); border-radius: 4px; padding: 0.35rem 0.65rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.on, button.active, button.primary { background: var(--accent); color: #1a1304; border-color: var(--accent); font-weight: 600; }
+input, select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0.35rem 0.5rem; width: 100%; }
+label { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.4rem 0; color: var(--muted); font-size: 11px; letter-spacing: 0.02em; text-transform: uppercase; }
+kbd { display: inline-block; min-width: 1.2rem; text-align: center; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; font-size: 11px; padding: 0 0.25rem; }
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.topbar { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.75rem; background: var(--bg-2); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 0.4rem; margin-right: 0.5rem; }
+.brand strong { color: var(--accent); letter-spacing: 0.04em; }
+.brand span { color: var(--muted); }
+.tools { display: flex; gap: 0.25rem; }
+.spacer { flex: 1; }
+.file { text-transform: none; letter-spacing: 0; margin: 0; flex-direction: row; align-items: center; gap: 0.4rem; }
+.file input { display: none; }
+.pager { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); }
+
+.banner { padding: 0.4rem 0.75rem; background: #3b2a12; color: #fbbf24; border-bottom: 1px solid #6b4a16; }
+.banner.warn { background: #3b2a12; }
+
+.workspace { display: grid; grid-template-columns: 260px 1fr 300px; min-height: 0; flex: 1; }
+.left { overflow: auto; border-right: 1px solid var(--line); background: var(--bg-2); }
+.panel { padding: 0.75rem; border-bottom: 1px solid var(--line); }
+.panel header { font-weight: 600; margin-bottom: 0.4rem; }
+.muted { color: var(--muted); font-size: 12px; text-transform: none; letter-spacing: 0; }
+.path-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin: 0.5rem 0; }
+.palette { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.palette button { width: 100%; display: grid; grid-template-columns: 1.4rem 1fr auto; align-items: center; gap: 0.4rem; text-align: left; }
+.palette .factor { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; }
+.kbd-spacer { width: 1.2rem; }
+.custom-size { display: flex; gap: 0.3rem; align-items: end; }
+.custom-size label { flex: 1; }
+.api-pill { font-size: 11px; color: var(--muted); text-transform: none; }
+.api-pill.up { color: var(--ok); }
+.api-pill.down { color: var(--danger); }
+
+.canvas-wrap { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.canvas-toolbar { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.canvas-toolbar .hint { color: var(--muted); }
+.zoom-label { width: 3.2rem; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.canvas-shell { flex: 1; overflow: auto; background: #0e1014; }
+.canvas-inner { position: relative; transform-origin: 0 0; }
+.pdf-layer, .overlay { position: absolute; left: 0; top: 0; }
+.overlay { cursor: crosshair; }
+.run text, .live-label, .marker text { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #14171c; stroke-width: 3px; pointer-events: none; }
+.draft { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.draft-pt { fill: var(--accent); }
+.calib-pt { fill: #f87171; }
+.calib-line { stroke: #f87171; stroke-width: 2; }
+.marker circle { fill: #fbbf24; stroke: #14171c; stroke-width: 1.5; }
+.marker.selected circle, .run.selected polyline { filter: brightness(1.25); }
+.calib-form { display: flex; gap: 0.5rem; align-items: end; padding: 0.5rem 0.75rem; background: var(--bg-2); border-top: 1px solid var(--line); }
+.calib-form label { flex-direction: row; align-items: center; gap: 0.4rem; text-transform: none; }
+.calib-form input { width: 6rem; }
+
+.summary { overflow: auto; border-left: 1px solid var(--line); background: var(--bg-2); padding: 0.75rem; }
+.summary header { font-weight: 600; margin: 0.8rem 0 0.4rem; }
+.summary header:first-child { margin-top: 0; }
+.totals { display: grid; gap: 0.35rem; margin: 0; }
+.totals div { display: flex; justify-content: space-between; gap: 0.5rem; }
+.totals dt { color: var(--muted); }
+.totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.totals .grand { border-top: 1px solid var(--line); padding-top: 0.35rem; font-weight: 600; }
+.buckets { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.buckets th, .buckets td { text-align: left; padding: 0.2rem 0.25rem; border-bottom: 1px solid var(--line); }
+.acc-list, .run-list { list-style: none; margin: 0; padding: 0; }
+.acc-list li { display: flex; justify-content: space-between; padding: 0.15rem 0; }
+.run-list li { border: 1px solid var(--line); border-radius: 4px; padding: 0.4rem; margin-bottom: 0.35rem; display: grid; gap: 0.25rem; }
+.run-list li.selected { border-color: var(--accent); }
+.run-head { display: flex; justify-content: space-between; align-items: center; }
+.pill { font-size: 10px; text-transform: uppercase; color: var(--muted); }
+.link { background: none; border: none; padding: 0; color: var(--accent-2); }
+.link.danger { color: var(--danger); }
+.export { width: 100%; margin-top: 0.75rem; padding: 0.65rem; }
