@@ -26,7 +26,10 @@ router = APIRouter(prefix="/extract", tags=["extract"])
 class ExtractRequest(BaseModel):
     project_id: str
     object_path: str
-    mode: Literal["QUICK", "DETAILED"] = "DETAILED"
+    # QUICK is the production default (~95% of jobs). DETAILED math is not
+    # implemented yet — requesting it returns 501 rather than silently
+    # mislabeling QUICK pricing as DETAILED.
+    mode: Literal["QUICK", "DETAILED"] = "QUICK"
 
 
 @router.post("", response_model=Takeoff)
@@ -36,6 +39,15 @@ async def extract(req: ExtractRequest, user: dict = Depends(current_user)) -> Ta
     prefix = f"{user['tenant']}/"
     if not req.object_path.startswith(prefix):
         raise HTTPException(status_code=403, detail="object_path outside tenant scope")
+
+    if req.mode == "DETAILED":
+        raise HTTPException(
+            status_code=501,
+            detail=(
+                "DETAILED mode is not yet supported — pricing still uses QUICK math. "
+                "Retry with mode=QUICK, or wait for DETAILED engine + Rhodes golden (Gate D)."
+            ),
+        )
 
     try:
         data = gcs.download_bytes(req.object_path)

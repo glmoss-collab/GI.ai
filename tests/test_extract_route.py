@@ -43,6 +43,36 @@ def test_happy_path_returns_priceable_takeoff(client, monkeypatch):
     assert body["items"][0]["spec_key"] == "fiberglass_1.5in"
 
 
+def test_default_mode_is_quick(client, monkeypatch):
+    captured = {}
+
+    def stub(project_id, text, *, mode, vocabulary):
+        captured["mode"] = mode
+        return Takeoff(project_id=project_id, mode=mode, items=[
+            {"category": "duct_wrap", "spec_key": "fiberglass_1.5in", "quantity": 1, "unit": "sqft"},
+        ])
+
+    monkeypatch.setattr(claude_extract, "extract_takeoff", stub)
+    resp = client.post("/extract", json={"project_id": "P1", "object_path": "gi/P1/drawings.pdf"})
+    assert resp.status_code == 200
+    assert captured["mode"] == "QUICK"
+    assert resp.json()["mode"] == "QUICK"
+
+
+def test_detailed_mode_returns_501(client, monkeypatch):
+    called = {"n": 0}
+
+    def stub(*a, **k):
+        called["n"] += 1
+        raise AssertionError("extract_takeoff must not run for DETAILED")
+
+    monkeypatch.setattr(claude_extract, "extract_takeoff", stub)
+    resp = client.post("/extract", json={**_req(), "mode": "DETAILED"})
+    assert resp.status_code == 501
+    assert "not yet supported" in resp.json()["detail"]
+    assert called["n"] == 0
+
+
 def test_rejects_object_path_outside_tenant(client):
     resp = client.post("/extract", json=_req(object_path="acme/P1/drawings.pdf"))
     assert resp.status_code == 403

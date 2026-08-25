@@ -10,6 +10,8 @@ class TakeoffItem(BaseModel):
     spec_key: str          # pricebook lookup key, e.g. "fiberglass_1.5in"
     quantity: float = Field(ge=0)
     unit: str              # "sqft", "lf", "ea"
+    confidence: float = Field(default=0.85, ge=0, le=1)
+    source_refs: list[str] = Field(default_factory=list)
 
 
 class Takeoff(BaseModel):
@@ -52,3 +54,21 @@ class Estimate(BaseModel):
     ohp: float                     # subtotal * ohp_rate (QUICK markup)
     total: float                   # subtotal + contingency + ohp
     derived_labor_hours: float     # Σ derived line labor hours; internal only
+
+
+class AuditFinding(BaseModel):
+    severity: Literal["info", "warning", "critical"]
+    title: str
+    detail: str
+    recommendation: str
+    source_refs: list[str] = Field(default_factory=list)
+
+
+class ProjectAnalysis(BaseModel):
+    project_id: str
+    filename: str
+    takeoff: Takeoff
+    estimate: Estimate
+    audit: list[AuditFinding]
+    assumptions: list[str]
+    bid_package: dict
